@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>考研复盘 · 艾宾浩斯复习助手</title>
+  <link rel="stylesheet" href="style.css?v=20260928">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">📖</div>
+      <div class="brand-text">
+        <h1>考研复盘 · 艾宾浩斯复习助手</h1>
+        <p class="subtitle">每天自动算出该复习哪几天的内容，跟着遗忘曲线复习</p>
+        <div id="countdown" class="countdown"></div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <a id="shareEntry" href="/share/" target="_blank" class="btn ghost hidden" title="打开文件共享（局域网文件互传 + 手机拍照同步）">📁 文件共享</a>
+      <button id="themeToggle" class="btn ghost icon" title="切换深浅色" aria-label="切换深浅色">🌙</button>
+    </div>
+  </header>
+
+  <section class="controls">
+    <div class="control-group">
+      <label for="datePicker">选择日期</label>
+      <button id="prevDayBtn" class="btn ghost icon" title="前一天">←</button>
+      <input type="date" id="datePicker" autocomplete="off">
+      <button id="nextDayBtn" class="btn ghost icon" title="后一天">→</button>
+      <button id="todayBtn" class="btn">回到今天</button>
+    </div>
+    <div class="control-group">
+      <button id="viewBtn" class="btn ghost">📝 查看笔记</button>
+      <button id="addBtn" class="btn">＋ 新增复盘</button>
+      <button id="settingsBtn" class="btn ghost">⚙️ 设置</button>
+    </div>
+  </section>
+
+  <section id="settingsPanel" class="settings hidden">
+    <div class="settings-grid">
+      <div class="field">
+        <label for="intervalInput">复习间隔（“多少天前”，从大到小，逗号分隔）</label>
+        <input type="text" id="intervalInput" placeholder="30, 15, 7, 4, 2, 1">
+        <div class="presets">
+          <button class="chip" data-intervals="30,15,7,4,2,1">经典艾宾浩斯 1/2/4/7/15/30</button>
+          <button class="chip" data-intervals="30,14,6,3,1">你文档实际 1/3/6/14/30</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="yearInput">参考年份（用于换算日期）</label>
+        <input type="number" id="yearInput" min="2000" max="2100">
+      </div>
+      <div class="field">
+        <label for="countdownTitle">倒计时名称</label>
+        <input type="text" id="countdownTitle" placeholder="考研初试">
+        <label for="countdownDate">目标日期</label>
+        <input type="date" id="countdownDate">
+        <div class="countdown-calc">
+          <input type="number" id="countdownDays" placeholder="剩余天数，如 112" min="0">
+          <button id="countdownCalcBtn" class="btn ghost">反推目标日期</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="greetTextInput">每日鼓励语（核心句，可自定义）</label>
+        <input type="text" id="greetTextInput" placeholder="今天又将是美好的一天，我又将高效地完成目标">
+      </div>
+      <div class="field">
+        <label>数据源</label>
+        <div class="data-actions">
+          <button id="uploadBtn" class="btn">上传 .md 文件</button>
+          <button id="pasteBtn" class="btn ghost">粘贴文本</button>
+          <button id="reloadBtn" class="btn ghost">重新加载 fupan.md</button>
+          <input type="file" id="fileInput" accept=".md,.markdown,.txt,text/markdown" hidden>
+        </div>
+        <div id="dataStatus" class="data-status">正在加载数据…</div>
+      </div>
+    </div>
+    <div id="pasteArea" class="paste hidden">
+      <textarea id="pasteText" placeholder="把整个复盘 md 的内容粘贴到这里…"></textarea>
+      <div class="paste-actions">
+        <button id="pasteSaveBtn" class="btn">保存并解析</button>
+        <button id="pasteCancelBtn" class="btn ghost">取消</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="summary" class="summary"></section>
+
+  <nav id="toc" class="toc"></nav>
+
+  <main id="cards" class="cards"></main>
+
+  <footer class="foot">
+    数据实时同步自 <code>不断复习复盘.md</code>（按 <code># X月</code> / <code>## M.D</code> 结构）· 复习间隔与年份可在「设置」中调整
+  </footer>
+
+  <div id="addModal" class="modal hidden">
+    <div class="modal-mask" data-close="1"></div>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>新增复盘</h2>
+        <button id="addCloseBtn" class="btn ghost icon" title="关闭">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label for="addDate">日期</label>
+          <div class="view-nav">
+            <button id="addPrevBtn" class="btn ghost">← 前一天</button>
+            <input type="date" id="addDate">
+            <button id="addNextBtn" class="btn ghost">后一天 →</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="addText">复盘内容（Markdown）</label>
+          <div class="md-toolbar">
+            <button type="button" class="md-btn" data-target="addText" data-md="bold" title="加粗 (Ctrl+B)"><b>B</b></button>
+            <button type="button" class="md-btn" data-target="addText" data-md="italic" title="斜体 (Ctrl+I)"><i>I</i></button>
+            <button type="button" class="md-btn" data-target="addText" data-md="strike" title="删除线"><s>S</s></button>
+            <button type="button" class="md-btn" data-target="addText" data-md="code" title="行内代码 (Ctrl+`)">`</button>
+            <button type="button" class="md-btn" data-target="addText" data-md="link" title="链接 (Ctrl+K)">🔗</button>
+            <button type="button" class="md-btn" data-target="addText" data-md="ul" title="无序列表">• 列表</button>
+            <button type="button" class="md-btn" data-target="addText" data-md="ol" title="有序列表">1. 列表</button>
+            <span class="md-sep"></span>
+            <button type="button" class="md-btn md-color" data-target="addText" data-md="color" data-color="#dc2626" title="红色"><span class="color-dot" style="background:#dc2626"></span></button>
+            <button type="button" class="md-btn md-color" data-target="addText" data-md="color" data-color="#ea580c" title="橙色"><span class="color-dot" style="background:#ea580c"></span></button>
+            <button type="button" class="md-btn md-color" data-target="addText" data-md="color" data-color="#16a34a" title="绿色"><span class="color-dot" style="background:#16a34a"></span></button>
+            <button type="button" class="md-btn md-color" data-target="addText" data-md="color" data-color="#2563eb" title="蓝色"><span class="color-dot" style="background:#2563eb"></span></button>
+            <button type="button" class="md-btn md-color" data-target="addText" data-md="color" data-color="#7c3aed" title="紫色"><span class="color-dot" style="background:#7c3aed"></span></button>
+            <button type="button" class="md-btn md-color" data-target="addText" data-md="color" data-color="#db2777" title="粉色"><span class="color-dot" style="background:#db2777"></span></button>
+            <button type="button" class="md-btn md-color" data-target="addText" data-md="color" data-color="#0891b2" title="青色"><span class="color-dot" style="background:#0891b2"></span></button>
+            <button type="button" class="md-btn md-color" data-target="addText" data-md="color" data-color="#64748b" title="灰色"><span class="color-dot" style="background:#64748b"></span></button>
+          </div>
+          <textarea id="addText" placeholder="直接粘贴正文即可；也可带标题，例如：&#10;&#10;## 8.29——倒计时112天&#10;今天考研8小时，数学占…&#10;&#10;保存后自动识别日期并写入对应位置。"></textarea>
+        </div>
+        <div id="addHint" class="data-status"></div>
+      </div>
+      <div class="modal-foot">
+        <button id="addCancelBtn" class="btn ghost">取消</button>
+        <button id="addSaveBtn" class="btn">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="editModal" class="modal hidden">
+    <div class="modal-mask" data-close="1"></div>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>编辑复盘</h2>
+        <button id="editCloseBtn" class="btn ghost icon" title="关闭">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label>日期（不可改，只编辑内容）</label>
+          <input type="text" id="editDate" disabled>
+        </div>
+        <div class="field">
+          <label for="editHeading">标题备注（可选，如 ——倒计时113天）</label>
+          <input type="text" id="editHeading" placeholder="留空则不显示备注">
+        </div>
+        <div class="field">
+          <label for="editText">内容（Markdown）</label>
+          <div class="md-toolbar">
+            <button type="button" class="md-btn" data-target="editText" data-md="bold" title="加粗 (Ctrl+B)"><b>B</b></button>
+            <button type="button" class="md-btn" data-target="editText" data-md="italic" title="斜体 (Ctrl+I)"><i>I</i></button>
+            <button type="button" class="md-btn" data-target="editText" data-md="strike" title="删除线"><s>S</s></button>
+            <button type="button" class="md-btn" data-target="editText" data-md="code" title="行内代码 (Ctrl+`)">`</button>
+            <button type="button" class="md-btn" data-target="editText" data-md="link" title="链接 (Ctrl+K)">🔗</button>
+            <button type="button" class="md-btn" data-target="editText" data-md="ul" title="无序列表">• 列表</button>
+            <button type="button" class="md-btn" data-target="editText" data-md="ol" title="有序列表">1. 列表</button>
+            <span class="md-sep"></span>
+            <button type="button" class="md-btn md-color" data-target="editText" data-md="color" data-color="#dc2626" title="红色"><span class="color-dot" style="background:#dc2626"></span></button>
+            <button type="button" class="md-btn md-color" data-target="editText" data-md="color" data-color="#ea580c" title="橙色"><span class="color-dot" style="background:#ea580c"></span></button>
+            <button type="button" class="md-btn md-color" data-target="editText" data-md="color" data-color="#16a34a" title="绿色"><span class="color-dot" style="background:#16a34a"></span></button>
+            <button type="button" class="md-btn md-color" data-target="editText" data-md="color" data-color="#2563eb" title="蓝色"><span class="color-dot" style="background:#2563eb"></span></button>
+            <button type="button" class="md-btn md-color" data-target="editText" data-md="color" data-color="#7c3aed" title="紫色"><span class="color-dot" style="background:#7c3aed"></span></button>
+            <button type="button" class="md-btn md-color" data-target="editText" data-md="color" data-color="#db2777" title="粉色"><span class="color-dot" style="background:#db2777"></span></button>
+            <button type="button" class="md-btn md-color" data-target="editText" data-md="color" data-color="#0891b2" title="青色"><span class="color-dot" style="background:#0891b2"></span></button>
+            <button type="button" class="md-btn md-color" data-target="editText" data-md="color" data-color="#64748b" title="灰色"><span class="color-dot" style="background:#64748b"></span></button>
+          </div>
+          <textarea id="editText"></textarea>
+        </div>
+        <div id="editHint" class="data-status"></div>
+      </div>
+      <div class="modal-foot">
+        <button id="editCancelBtn" class="btn ghost">取消</button>
+        <button id="editSaveBtn" class="btn">保存修改</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="viewModal" class="modal hidden">
+    <div class="modal-mask" data-close="1"></div>
+    <div class="modal-card view-card">
+      <div class="modal-head">
+        <h2>查看笔记</h2>
+        <div class="modal-head-actions">
+          <button id="viewEditBtn" class="btn ghost icon" title="编辑这一天">✏️</button>
+          <button id="viewCloseBtn" class="btn ghost icon" title="关闭">✕</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="view-nav">
+          <button id="viewPrevBtn" class="btn ghost">← 前一天</button>
+          <input type="date" id="viewDate">
+          <button id="viewNextBtn" class="btn ghost">后一天 →</button>
+        </div>
+        <div id="viewContent" class="markdown view-content"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="lightbox" class="lightbox hidden">
+    <div class="lightbox-mask" id="lightboxMask"></div>
+    <img id="lightboxImg" class="lightbox-img" draggable="false" alt="图片预览">
+    <button id="lightboxPrev" class="lightbox-nav lightbox-nav-prev" title="上一张">‹</button>
+    <button id="lightboxNext" class="lightbox-nav lightbox-nav-next" title="下一张">›</button>
+    <div class="lightbox-toolbar">
+      <span id="lightboxScale" class="lightbox-scale">100%</span>
+      <button id="lightboxOut" class="lightbox-btn" title="缩小">−</button>
+      <button id="lightboxIn" class="lightbox-btn" title="放大">＋</button>
+      <button id="lightboxReset" class="lightbox-btn" title="还原大小">1:1</button>
+      <button id="lightboxClose" class="lightbox-btn" title="关闭">✕</button>
+    </div>
+    <div id="lightboxCounter" class="lightbox-counter"></div>
+  </div>
+
+  <button id="floatingAddBtn" class="floating-add" title="新增笔记">＋</button>
+  <button id="floatingEditBtn" class="floating-edit hidden" title="编辑当前正在看的这一天">✏️</button>
+  <button id="backTopBtn" class="back-top hidden" title="回到顶部">↑</button>
+
+  <div id="greetModal" class="modal hidden">
+    <div class="modal-mask" data-close="1"></div>
+    <div class="modal-card greet-card">
+      <div class="greet-body">
+        <div class="greet-emoji">📖</div>
+        <p class="greet-core" id="greetCore">今天又将是美好的一天，我又将高效地完成目标</p>
+        <p class="greet-extra" id="greetExtra"></p>
+        <p class="greet-countdown" id="greetCountdown"></p>
+        <button id="greetCloseBtn" class="btn greet-btn">开始今天的学习 →</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="marked.min.js"></script>
+  <script src="app.js?v=20261126"></script>
+</body>
+</html>
