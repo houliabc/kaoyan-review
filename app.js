@@ -3,6 +3,19 @@
 
   /* ================= 常量 ================= */
   var LS_KEYS = {
+    intervals: 'review.intervals',
+    year: 'review.year',
+    md: 'review.md',
+    mdSource: 'review.mdSource',
+    theme: 'review.theme',
+    done: 'review.done',
+    countdownTitle: 'review.countdown.title',
+    countdownDate: 'review.countdown.date',
+    greet: 'review.greet',
+    greetText: 'review.greetText'
+  };
+  // 旧版（最初叫「考研复盘」时）使用的存储键：首次加载自动迁移到新键，保留原有设置与打卡记录
+  var LEGACY_LS_KEYS = {
     intervals: 'kaoyan.intervals',
     year: 'kaoyan.year',
     md: 'kaoyan.md',
@@ -14,6 +27,14 @@
     greet: 'kaoyan.greet',
     greetText: 'kaoyan.greetText'
   };
+  Object.keys(LS_KEYS).forEach(function (name) {
+    try {
+      if (localStorage.getItem(LS_KEYS[name]) === null) {
+        var legacy = localStorage.getItem(LEGACY_LS_KEYS[name]);
+        if (legacy !== null) localStorage.setItem(LS_KEYS[name], legacy);
+      }
+    } catch (e) { /* 忽略隐私模式等异常 */ }
+  });
   var DEFAULT_INTERVALS = '30, 15, 7, 4, 2, 1'; // 经典艾宾浩斯：第 1、2、4、7、15、30 天
   var WEEK = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
   var DATA_FILE = '不断复习复盘.md';  // 仅作提示文案；实际数据经 /api/data 读写原始文件
@@ -27,7 +48,7 @@
     '你走的每一步，都算数。',
     '把每一次复盘做好，时间会给你答案。',
     '慢慢来，比较快。',
-    '现在流的每一滴汗，都会在考场上变成分数。',
+    '现在流下的每一滴汗，都会在关键时刻变成底气。',
     '稳住心态，按计划走，剩下的交给时间。',
     '今天的你，正在成为明天想成为的样子。',
     '不积跬步，无以至千里；不积小流，无以成江海。',
@@ -35,7 +56,7 @@
     '别拿今天的懒惰，去换明天的遗憾。',
     '每一个早起的清晨，都是对未来的投票。',
     '最难的不是坚持，而是坚持到看见结果之前。',
-    '你背过的每一个单词，都会在考场上发光。',
+    '你认真学过的每一样东西，都会在将来派上用场。',
     '与其焦虑未来，不如专注当下这一页。',
     '自律的痛是暂时的，后悔的痛是一辈子的。',
     '种一棵树最好的时间是十年前，其次是现在。',
@@ -519,9 +540,9 @@
     applyTheme(cur === 'dark' ? 'light' : 'dark');
   }
 
-  /* ================= 考研倒计时 ================= */
+  /* ================= 目标倒计时 ================= */
   function getCountdownTitle() {
-    return localStorage.getItem(LS_KEYS.countdownTitle) || '考研初试';
+    return localStorage.getItem(LS_KEYS.countdownTitle) || '目标日';
   }
   function renderCountdown() {
     var title = getCountdownTitle();
@@ -580,7 +601,7 @@
     $('greetCore').textContent = getGreetCore();
     $('greetExtra').textContent = GREET_EXTRA[Math.floor(Math.random() * GREET_EXTRA.length)];
 
-    // 附带考研倒计时（若已设置）
+    // 附带目标倒计时（若已设置）
     var cdEl = $('greetCountdown');
     var dateStr = localStorage.getItem(LS_KEYS.countdownDate);
     if (dateStr) {
@@ -1004,9 +1025,9 @@
 
     $('themeToggle').addEventListener('click', toggleTheme);
 
-    // 考研倒计时
+    // 目标倒计时
     $('countdownTitle').addEventListener('change', function () {
-      localStorage.setItem(LS_KEYS.countdownTitle, this.value.trim() || '考研初试');
+      localStorage.setItem(LS_KEYS.countdownTitle, this.value.trim() || '目标日');
       renderCountdown();
     });
     $('countdownDate').addEventListener('change', function () {

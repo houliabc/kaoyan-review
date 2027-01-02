@@ -1,7 +1,7 @@
 @echo off
 rem Enable autostart: copy the silent-start script into the Windows Startup folder
 set "SRC=%~dp0start-silent.vbs"
-set "DST=%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\KaoyanReview.vbs"
+set "DST=%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\ReviewAssistant.vbs"
 
 if not exist "%SRC%" (
     echo [FAILED] Source not found: %SRC%

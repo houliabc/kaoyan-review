@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>考研复盘 · 艾宾浩斯复习助手</title>
+  <title>复盘 · 艾宾浩斯复习助手</title>
   <link rel="stylesheet" href="style.css?v=20260928">
 </head>
 <body>
@@ -11,7 +11,7 @@
     <div class="brand">
       <div class="logo">📖</div>
       <div class="brand-text">
-        <h1>考研复盘 · 艾宾浩斯复习助手</h1>
+        <h1>复盘 · 艾宾浩斯复习助手</h1>
         <p class="subtitle">每天自动算出该复习哪几天的内容，跟着遗忘曲线复习</p>
         <div id="countdown" class="countdown"></div>
       </div>
@@ -53,7 +53,7 @@
       </div>
       <div class="field">
         <label for="countdownTitle">倒计时名称</label>
-        <input type="text" id="countdownTitle" placeholder="考研初试">
+        <input type="text" id="countdownTitle" placeholder="期末考试 / 项目截止 / 纪念日">
         <label for="countdownDate">目标日期</label>
         <input type="date" id="countdownDate">
         <div class="countdown-calc">
@@ -131,7 +131,7 @@
             <button type="button" class="md-btn md-color" data-target="addText" data-md="color" data-color="#0891b2" title="青色"><span class="color-dot" style="background:#0891b2"></span></button>
             <button type="button" class="md-btn md-color" data-target="addText" data-md="color" data-color="#64748b" title="灰色"><span class="color-dot" style="background:#64748b"></span></button>
           </div>
-          <textarea id="addText" placeholder="直接粘贴正文即可；也可带标题，例如：&#10;&#10;## 8.29——倒计时112天&#10;今天考研8小时，数学占…&#10;&#10;保存后自动识别日期并写入对应位置。"></textarea>
+          <textarea id="addText" placeholder="直接粘贴正文即可；也可带标题，例如：&#10;&#10;## 8.29——倒计时112天&#10;今天推进了……，收获和不足是……&#10;&#10;保存后自动识别日期并写入对应位置。"></textarea>
         </div>
         <div id="addHint" class="data-status"></div>
       </div>
@@ -155,7 +155,7 @@
           <input type="text" id="editDate" disabled>
         </div>
         <div class="field">
-          <label for="editHeading">标题备注（可选，如 ——倒计时113天）</label>
+          <label for="editHeading">标题备注（可选，如 ——倒计时113天 / ——第 7 天）</label>
           <input type="text" id="editHeading" placeholder="留空则不显示备注">
         </div>
         <div class="field">
@@ -237,12 +237,12 @@
         <p class="greet-core" id="greetCore">今天又将是美好的一天，我又将高效地完成目标</p>
         <p class="greet-extra" id="greetExtra"></p>
         <p class="greet-countdown" id="greetCountdown"></p>
-        <button id="greetCloseBtn" class="btn greet-btn">开始今天的学习 →</button>
+        <button id="greetCloseBtn" class="btn greet-btn">开始今天的复盘 →</button>
       </div>
     </div>
   </div>
 
   <script src="marked.min.js"></script>
-  <script src="app.js?v=20261126"></script>
+  <script src="app.js?v=20270102"></script>
 </body>
 </html>

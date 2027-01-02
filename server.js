@@ -1,7 +1,7 @@
 'use strict';
 
 /*
- * server.js —— 考研复盘网站后端（零依赖，仅用 Node 内置模块）。
+ * server.js —— 复盘 · 艾宾浩斯复习助手 后端（零依赖，仅用 Node 内置模块）。
  *
  * 整合了两块功能：
  *   1) 复盘（艾宾浩斯复习）：静态页面 + POST /api/save 写回 fupan.md + GET /api/data
@@ -510,7 +510,7 @@ server.on('error', function (err) {
 });
 
 server.listen(PORT, HOST, function () {
-  console.log('考研复盘·艾宾浩斯复习助手 已启动： http://localhost:' + PORT + '  （监听 ' + HOST + ':' + PORT + '）');
+  console.log('复盘·艾宾浩斯复习助手 已启动： http://localhost:' + PORT + '  （监听 ' + HOST + ':' + PORT + '）');
   console.log('数据文件：' + DATA_FILE + '  （每次保存会先备份为 .bak）');
   if (ENABLE_SHARE) {
     var ips = getLocalIPs();

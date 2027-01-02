@@ -1,4 +1,4 @@
-' Kaoyan Review - silent background start (no browser; for autostart)
+' Review Assistant - silent background start (no browser; for autostart)
 Dim ws, fso, q, scriptDir, serverPath
 Set ws = CreateObject("WScript.Shell")
 Set fso = CreateObject("Scripting.FileSystemObject")

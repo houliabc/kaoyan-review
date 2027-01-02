@@ -1,5 +1,5 @@
 @echo off
-rem Stop the Kaoyan review server (kill the process listening on port 8000)
+rem Stop the Review Assistant server (kill the process listening on port 8000)
 set "FOUND="
 for /f "tokens=5" %%a in ('netstat -ano ^| findstr :8000 ^| findstr LISTENING') do (
     taskkill /F /PID %%a >nul 2>&1
@@ -7,7 +7,7 @@ for /f "tokens=5" %%a in ('netstat -ano ^| findstr :8000 ^| findstr LISTENING') 
 )
 
 if defined FOUND (
-    echo [OK] Kaoyan review server stopped.
+    echo [OK] Review Assistant server stopped.
 ) else (
     echo [INFO] No server running on port 8000.
 )

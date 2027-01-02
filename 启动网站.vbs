@@ -1,4 +1,4 @@
-' Kaoyan Review - double-click to start (background, no window + auto open browser)
+' Review Assistant - double-click to start (background, no window + auto open browser)
 Dim ws, fso, q, scriptDir, serverPath
 Set ws = CreateObject("WScript.Shell")
 Set fso = CreateObject("Scripting.FileSystemObject")
